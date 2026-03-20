@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from openai import OpenAI
-from zep_cloud.client import Zep
+from ..utils.zep_compat import Zep
 
 from ..config import Config
 from ..utils.logger import get_logger
@@ -69,22 +69,19 @@ class OasisAgentProfile:
             "created_at": self.created_at,
         }
         
-        # 添加额外人设信息（如果有）
-        if self.age:
-            profile["age"] = self.age
-        if self.gender:
-            profile["gender"] = self.gender
-        if self.mbti:
-            profile["mbti"] = self.mbti
-        if self.country:
-            profile["country"] = self.country
+        # oasis 的 generate_reddit_agent_graph 强制要求这几个字段存在
+        import random
+        profile["age"] = self.age if self.age else random.randint(18, 45)
+        profile["gender"] = self.gender if self.gender else "other"
+        profile["mbti"] = self.mbti if self.mbti else "ISTJ"
+        profile["country"] = self.country if self.country else "China"
         if self.profession:
             profile["profession"] = self.profession
         if self.interested_topics:
             profile["interested_topics"] = self.interested_topics
-        
+
         return profile
-    
+
     def to_twitter_format(self) -> Dict[str, Any]:
         """转换为Twitter平台格式"""
         profile = {
@@ -185,13 +182,14 @@ class OasisProfileGenerator:
         zep_api_key: Optional[str] = None,
         graph_id: Optional[str] = None
     ):
-        self.api_key = api_key or Config.LLM_API_KEY
-        self.base_url = base_url or Config.LLM_BASE_URL
-        self.model_name = model_name or Config.LLM_MODEL_NAME
-        
+        _role = Config.get_role_llm_params('agent')
+        self.api_key = api_key or _role['api_key']
+        self.base_url = base_url or _role['base_url']
+        self.model_name = model_name or _role['model']
+
         if not self.api_key:
             raise ValueError("LLM_API_KEY 未配置")
-        
+
         self.client = OpenAI(
             api_key=self.api_key,
             base_url=self.base_url

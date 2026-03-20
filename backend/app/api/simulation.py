@@ -4,6 +4,7 @@ Step2: Zep实体读取与过滤、OASIS模拟准备与运行（全程自动化�
 """
 
 import os
+import shutil
 import traceback
 from flask import request, jsonify, send_file
 
@@ -15,6 +16,7 @@ from ..services.simulation_manager import SimulationManager, SimulationStatus
 from ..services.simulation_runner import SimulationRunner, RunnerStatus
 from ..utils.logger import get_logger
 from ..models.project import ProjectManager
+from ..utils.local_zep.storage import delete_graph as delete_zep_graph
 
 logger = get_logger('mirofish.api.simulation')
 
@@ -307,7 +309,7 @@ def _check_simulation_prepared(simulation_id: str) -> tuple:
         # - completed: 运行完成，说明准备早就完成了
         # - stopped: 已停止，说明准备早就完成了
         # - failed: 运行失败（但准备是完成的）
-        prepared_statuses = ["ready", "preparing", "running", "completed", "stopped", "failed"]
+        prepared_statuses = ["ready", "preparing", "running", "completed", "stopped", "failed", "paused"]
         if status in prepared_statuses and config_generated:
             # 获取文件统计信息
             profiles_file = os.path.join(simulation_dir, "reddit_profiles.json")
@@ -464,8 +466,9 @@ def prepare_simulation():
         document_text = ProjectManager.get_extracted_text(state.project_id) or ""
         
         entity_types_list = data.get('entity_types')
-        use_llm_for_profiles = data.get('use_llm_for_profiles', True)
-        parallel_profile_count = data.get('parallel_profile_count', 5)
+        use_llm_for_profiles = data.get('use_llm_for_profiles', False)
+        parallel_profile_count = data.get('parallel_profile_count', 1)
+        max_profiles = data.get('max_profiles', 100)
         
         # ========== 同步获取实体数量（在后台任务启动前） ==========
         # 这样前端在调用prepare后立即就能获取到预期Agent总数
@@ -582,7 +585,8 @@ def prepare_simulation():
                     defined_entity_types=entity_types_list,
                     use_llm_for_profiles=use_llm_for_profiles,
                     progress_callback=progress_callback,
-                    parallel_profile_count=parallel_profile_count
+                    parallel_profile_count=parallel_profile_count,
+                    max_profiles=max_profiles
                 )
                 
                 # 任务完成
@@ -686,20 +690,53 @@ def get_prepare_status():
                     }
                 })
         
-        # 如果没有task_id，返回错误
+        # 如果没有task_id，尝试从TaskManager中查找匹配的任务
         if not task_id:
             if simulation_id:
-                # 有simulation_id但未准备完成
-                return jsonify({
-                    "success": True,
-                    "data": {
-                        "simulation_id": simulation_id,
-                        "status": "not_started",
-                        "progress": 0,
-                        "message": "尚未开始准备，请调用 /api/simulation/prepare 开始",
-                        "already_prepared": False
-                    }
-                })
+                # 先检查simulation当前状态
+                sim_manager = SimulationManager()
+                sim_state = sim_manager.get_simulation(simulation_id)
+                sim_status = sim_state.status.value if sim_state and hasattr(sim_state.status, 'value') else (sim_state.status if sim_state else 'unknown')
+
+                # 如果simulation处于preparing状态，尝试找到对应的running task
+                if sim_status == 'preparing':
+                    task_manager_inner = TaskManager()
+                    all_tasks = task_manager_inner.list_tasks(limit=50)
+                    found_task = None
+                    for t in all_tasks:
+                        meta = t.get('metadata', {}) if isinstance(t, dict) else {}
+                        t_status = t.get('status', '') if isinstance(t, dict) else ''
+                        if meta.get('simulation_id') == simulation_id and t_status in ('processing', 'pending'):
+                            found_task = t
+                            break
+                    if found_task:
+                        task_id = found_task.get('task_id') if isinstance(found_task, dict) else found_task.task_id
+                    else:
+                        # 任务在内存中找不到，但simulation确实在preparing，返回in-progress状态
+                        profiles_count = sim_state.profiles_count if sim_state else 0
+                        entities_count = sim_state.entities_count if sim_state else 0
+                        return jsonify({
+                            "success": True,
+                            "data": {
+                                "simulation_id": simulation_id,
+                                "status": "processing",
+                                "progress": 10,
+                                "message": f"正在生成Agent人设: {profiles_count}/{entities_count}",
+                                "already_prepared": False
+                            }
+                        })
+
+                if not task_id:
+                    return jsonify({
+                        "success": True,
+                        "data": {
+                            "simulation_id": simulation_id,
+                            "status": "not_started",
+                            "progress": 0,
+                            "message": "尚未开始准备，请调用 /api/simulation/prepare 开始",
+                            "already_prepared": False
+                        }
+                    })
             return jsonify({
                 "success": False,
                 "error": "请提供 task_id 或 simulation_id"
@@ -980,6 +1017,46 @@ def get_simulation_history():
             "error": str(e),
             "traceback": traceback.format_exc()
         }), 500
+
+
+@simulation_bp.route('/<simulation_id>', methods=['DELETE'])
+def delete_simulation(simulation_id: str):
+    """
+    删除指定模拟记录及其所有数据（模拟目录、关联项目目录）
+    """
+    try:
+        manager = SimulationManager()
+        state = manager.get_simulation(simulation_id)
+
+        project_id = state.project_id if state else None
+        graph_id = state.graph_id if state else None
+
+        # 删除知识图谱（SQLite 中的节点和边）
+        if graph_id:
+            try:
+                delete_zep_graph(graph_id)
+                logger.info(f"已删除知识图谱: {graph_id}")
+            except Exception as e:
+                logger.warning(f"删除知识图谱时出错（继续删除其余数据）: {e}")
+
+        # 删除模拟目录
+        sim_dir = os.path.join(Config.OASIS_SIMULATION_DATA_DIR, simulation_id)
+        if os.path.exists(sim_dir):
+            shutil.rmtree(sim_dir)
+
+        # 从内存缓存中移除
+        manager._simulations.pop(simulation_id, None)
+
+        # 删除关联的项目目录（上传文件、图谱等）
+        if project_id:
+            ProjectManager.delete_project(project_id)
+
+        logger.info(f"已删除模拟: {simulation_id}, 关联项目: {project_id}, 图谱: {graph_id}")
+        return jsonify({"success": True, "simulation_id": simulation_id, "deleted_graph_id": graph_id})
+
+    except Exception as e:
+        logger.error(f"删除模拟失败 {simulation_id}: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @simulation_bp.route('/<simulation_id>/profiles', methods=['GET'])

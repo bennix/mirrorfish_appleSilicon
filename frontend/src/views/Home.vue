@@ -4,6 +4,7 @@
     <nav class="navbar">
       <div class="nav-brand">MIROFISH</div>
       <div class="nav-links">
+        <router-link to="/settings" class="settings-link">⚙ 设置</router-link>
         <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
           访问我们的Github主页 <span class="arrow">↗</span>
         </a>
@@ -64,8 +65,8 @@
           <!-- 数据指标卡片 -->
           <div class="metrics-row">
             <div class="metric-card">
-              <div class="metric-value">低成本</div>
-              <div class="metric-label">常规模拟平均5$/次</div>
+              <div class="metric-value">完全免费</div>
+              <div class="metric-label">100% 本地运行，零 API 费用</div>
             </div>
             <div class="metric-card">
               <div class="metric-value">高可用</div>
@@ -351,7 +352,17 @@ const startSimulation = () => {
 .nav-links {
   display: flex;
   align-items: center;
+  gap: 24px;
 }
+
+.settings-link {
+  color: #888;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  transition: color 0.2s;
+}
+.settings-link:hover { color: #FF4500; }
 
 .github-link {
   color: var(--white);

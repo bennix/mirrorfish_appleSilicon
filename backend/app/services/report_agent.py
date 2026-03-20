@@ -19,7 +19,7 @@ from datetime import datetime
 from enum import Enum
 
 from ..config import Config
-from ..utils.llm_client import LLMClient
+from ..utils.llm_client import LLMClient, get_llm_for_role
 from ..utils.logger import get_logger
 from .zep_tools import (
     ZepToolsService, 
@@ -902,7 +902,7 @@ class ReportAgent:
         self.simulation_id = simulation_id
         self.simulation_requirement = simulation_requirement
         
-        self.llm = llm_client or LLMClient()
+        self.llm = llm_client or get_llm_for_role('report')
         self.zep_tools = zep_tools or ZepToolsService()
         
         # 工具定义

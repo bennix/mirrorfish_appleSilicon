@@ -10,8 +10,7 @@ import threading
 from typing import Dict, Any, List, Optional, Callable
 from dataclasses import dataclass
 
-from zep_cloud.client import Zep
-from zep_cloud import EpisodeData, EntityEdgeSourceTarget
+from ..utils.zep_compat import Zep, EpisodeData, EntityEdgeSourceTarget
 
 from ..config import Config
 from ..models.task import TaskManager, TaskStatus
@@ -44,9 +43,7 @@ class GraphBuilderService:
     
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key or Config.ZEP_API_KEY
-        if not self.api_key:
-            raise ValueError("ZEP_API_KEY 未配置")
-        
+        # 本地模式下 api_key 可为空，Zep 兼容层会自动使用本地实现
         self.client = Zep(api_key=self.api_key)
         self.task_manager = TaskManager()
     
@@ -201,7 +198,11 @@ class GraphBuilderService:
         import warnings
         from typing import Optional
         from pydantic import Field
-        from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel
+        try:
+            from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel  # type: ignore
+        except ImportError:
+            # 本地模式下无需本体，set_ontology 已由 local Zep 作为 noop 处理
+            return
         
         # 抑制 Pydantic v2 关于 Field(default=None) 的警告
         # 这是 Zep SDK 要求的用法，警告来自动态类创建，可以安全忽略

@@ -10,8 +10,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from zep_cloud import InternalServerError
-from zep_cloud.client import Zep
+from .zep_compat import Zep, InternalServerError
 
 from .logger import get_logger
 

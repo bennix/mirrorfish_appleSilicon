@@ -62,14 +62,51 @@ class Config:
     REPORT_AGENT_MAX_TOOL_CALLS = int(os.environ.get('REPORT_AGENT_MAX_TOOL_CALLS', '5'))
     REPORT_AGENT_MAX_REFLECTION_ROUNDS = int(os.environ.get('REPORT_AGENT_MAX_REFLECTION_ROUNDS', '2'))
     REPORT_AGENT_TEMPERATURE = float(os.environ.get('REPORT_AGENT_TEMPERATURE', '0.5'))
-    
+
+    # ── 角色模型分配 ──
+    # provider: 'zenmux'（云端） | 'ollama'（本地 Ollama） | 'mlx'（本地 mlx-lm，Apple Silicon 专用）
+    OLLAMA_BASE_URL  = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11434/v1')
+    MLX_BASE_URL     = os.environ.get('MLX_BASE_URL',    'http://localhost:8080/v1')
+    AGENT_PROVIDER   = os.environ.get('AGENT_PROVIDER',     'zenmux')
+    AGENT_MODEL      = os.environ.get('AGENT_MODEL',        '')
+    REASONING_PROVIDER = os.environ.get('REASONING_PROVIDER', 'zenmux')
+    REASONING_MODEL    = os.environ.get('REASONING_MODEL',     '')
+    REPORT_PROVIDER  = os.environ.get('REPORT_PROVIDER',    'zenmux')
+    REPORT_MODEL     = os.environ.get('REPORT_MODEL',       '')
+    ANALYSIS_PROVIDER = os.environ.get('ANALYSIS_PROVIDER', 'zenmux')  # 文件分析 / 本体生成
+    ANALYSIS_MODEL    = os.environ.get('ANALYSIS_MODEL',    '')
+
+    @classmethod
+    def get_role_llm_params(cls, role: str) -> dict:
+        """
+        返回指定角色的 (api_key, base_url, model) 字典。
+        role: 'agent' | 'reasoning' | 'report'
+        """
+        provider = getattr(cls, f'{role.upper()}_PROVIDER', 'zenmux')
+        model    = getattr(cls, f'{role.upper()}_MODEL', '') or cls.LLM_MODEL_NAME or 'openai/gpt-4.1-mini'
+        if provider == 'ollama':
+            return {
+                'api_key':  'ollama',
+                'base_url': cls.OLLAMA_BASE_URL,
+                'model':    model,
+            }
+        if provider == 'mlx':
+            return {
+                'api_key':  'mlx',
+                'base_url': cls.MLX_BASE_URL,
+                'model':    model,
+            }
+        return {
+            'api_key':  cls.LLM_API_KEY,
+            'base_url': cls.LLM_BASE_URL,
+            'model':    model,
+        }
+
     @classmethod
     def validate(cls):
-        """验证必要配置"""
+        """验证必要配置（ZEP_API_KEY 为可选，留空则使用本地 SQLite 模式）"""
         errors = []
         if not cls.LLM_API_KEY:
             errors.append("LLM_API_KEY 未配置")
-        if not cls.ZEP_API_KEY:
-            errors.append("ZEP_API_KEY 未配置")
         return errors
 

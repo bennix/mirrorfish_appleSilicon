@@ -5,7 +5,7 @@
 
 import json
 from typing import Dict, Any, List, Optional
-from ..utils.llm_client import LLMClient
+from ..utils.llm_client import LLMClient, get_llm_for_role
 
 
 # 本体生成的系统提示词
@@ -162,7 +162,7 @@ class OntologyGenerator:
     """
     
     def __init__(self, llm_client: Optional[LLMClient] = None):
-        self.llm_client = llm_client or LLMClient()
+        self.llm_client = llm_client or get_llm_for_role('analysis')
     
     def generate(
         self,
@@ -193,11 +193,11 @@ class OntologyGenerator:
             {"role": "user", "content": user_message}
         ]
         
-        # 调用LLM
+        # 调用LLM（本地思考模型需要更多 token：思考过程 + JSON 输出）
         result = self.llm_client.chat_json(
             messages=messages,
             temperature=0.3,
-            max_tokens=4096
+            max_tokens=16384
         )
         
         # 验证和后处理

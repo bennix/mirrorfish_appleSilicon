@@ -684,11 +684,37 @@ watch(() => props.systemLogs?.length, () => {
   })
 })
 
-onMounted(() => {
+onMounted(async () => {
   addLog('Step3 模拟运行初始化')
-  if (props.simulationId) {
-    doStartSimulation()
+  if (!props.simulationId) return
+
+  // 先检查模拟是否已在运行或已完成，避免刷新页面时清空数据重新启动
+  try {
+    const res = await getRunStatus(props.simulationId)
+    if (res.success && res.data) {
+      const s = res.data.runner_status
+      if (s === 'running' || s === 'completed' || s === 'stopped') {
+        addLog(`加载模拟数据: ${props.simulationId}`)
+        runStatus.value = res.data
+        phase.value = (s === 'running') ? 1 : 2
+        prevTwitterRound.value = res.data.twitter_current_round || 0
+        prevRedditRound.value = res.data.reddit_current_round || 0
+        // 加载已有动作
+        await fetchRunStatusDetail()
+        if (s === 'running') {
+          startStatusPolling()
+          startDetailPolling()
+        } else {
+          emit('update-status', 'completed')
+        }
+        return
+      }
+    }
+  } catch (e) {
+    // 状态获取失败，走正常启动流程
   }
+
+  doStartSimulation()
 })
 
 onUnmounted(() => {

@@ -27,6 +27,11 @@ PyMuPDF>=1.24.0
 charset-normalizer>=3.0.0
 chardet>=5.0.0
 
+# ============= 本地推理加速（Apple Silicon 专用）=============
+# mlx-lm：Apple MLX 框架，M 系列芯片推理加速，提供 OpenAI 兼容 API
+# 仅限 macOS Apple Silicon，其他平台忽略此行
+mlx-lm>=0.21.0
+
 # ============= 工具库 =============
 # 环境变量加载
 python-dotenv>=1.0.0

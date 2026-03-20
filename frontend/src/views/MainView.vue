@@ -193,37 +193,73 @@ const handleNewProject = async () => {
     addLog('Error: No pending files found for new project.')
     return
   }
-  
+
   try {
     loading.value = true
     currentPhase.value = 0
-    ontologyProgress.value = { message: 'Uploading and analyzing docs...' }
-    addLog('Starting ontology generation: Uploading files...')
-    
+    ontologyProgress.value = { message: 'Uploading files...' }
+    addLog('Uploading files to backend...')
+
     const formData = new FormData()
     pending.files.forEach(f => formData.append('files', f))
     formData.append('simulation_requirement', pending.simulationRequirement)
-    
+
+    // This now returns immediately with a task_id
     const res = await generateOntology(formData)
-    if (res.success) {
-      clearPendingUpload()
-      currentProjectId.value = res.data.project_id
-      projectData.value = res.data
-      
-      router.replace({ name: 'Process', params: { projectId: res.data.project_id } })
-      ontologyProgress.value = null
-      addLog(`Ontology generated successfully for project ${res.data.project_id}`)
-      await startBuildGraph()
-    } else {
-      error.value = res.error || 'Ontology generation failed'
-      addLog(`Error generating ontology: ${error.value}`)
+    if (!res.success) {
+      error.value = res.error || 'Failed to start ontology generation'
+      addLog(`Error: ${error.value}`)
+      return
     }
+
+    clearPendingUpload()
+    currentProjectId.value = res.data.project_id
+    router.replace({ name: 'Process', params: { projectId: res.data.project_id } })
+    addLog(`Files uploaded. Project ID: ${res.data.project_id}`)
+    addLog('Starting AI analysis (this may take 1-3 minutes with local model)...')
+
+    // Poll the ontology task until it completes
+    await pollOntologyTask(res.data.task_id)
   } catch (err) {
     error.value = err.message
     addLog(`Exception in handleNewProject: ${err.message}`)
   } finally {
     loading.value = false
   }
+}
+
+const pollOntologyTask = (taskId) => {
+  return new Promise((resolve) => {
+    const timer = setInterval(async () => {
+      try {
+        const res = await getTaskStatus(taskId)
+        if (!res.success) return
+
+        const task = res.data
+        if (task.message && task.message !== ontologyProgress.value?.message) {
+          addLog(task.message)
+          ontologyProgress.value = { message: task.message, progress: task.progress }
+        }
+
+        if (task.status === 'completed') {
+          clearInterval(timer)
+          ontologyProgress.value = null
+          projectData.value = task.result
+          addLog(`Ontology ready. Starting graph build...`)
+          await startBuildGraph()
+          resolve()
+        } else if (task.status === 'failed') {
+          clearInterval(timer)
+          ontologyProgress.value = null
+          error.value = task.error || 'Ontology generation failed'
+          addLog(`Ontology task failed: ${error.value}`)
+          resolve()
+        }
+      } catch (e) {
+        console.error('Ontology poll error:', e)
+      }
+    }, 2000)
+  })
 }
 
 const loadProject = async () => {

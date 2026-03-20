@@ -93,6 +93,14 @@
             <span class="status-dot">●</span> {{ formatRounds(project) }}
           </span>
         </div>
+
+        <!-- 删除按钮 -->
+        <button
+          class="card-delete-btn"
+          :class="{ deleting: deletingId === project.simulation_id }"
+          @click="handleDelete($event, project.simulation_id)"
+          title="删除记录"
+        >{{ deletingId === project.simulation_id ? '…' : '×' }}</button>
         
         <!-- 底部装饰线 (hover时展开) -->
         <div class="card-bottom-line"></div>
@@ -193,7 +201,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, onActivated, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { getSimulationHistory } from '../api/simulation'
+import { getSimulationHistory, deleteSimulation } from '../api/simulation'
 
 const router = useRouter()
 const route = useRoute()
@@ -203,6 +211,7 @@ const projects = ref([])
 const loading = ref(true)
 const isExpanded = ref(false)
 const hoveringCard = ref(null)
+const deletingId = ref(null)  // 正在删除中的 simulation_id
 const historyContainer = ref(null)
 const selectedProject = ref(null)  // 当前选中的项目（用于弹窗）
 let observer = null
@@ -434,6 +443,25 @@ const goToReport = () => {
   }
 }
 
+// 删除历史记录
+const handleDelete = async (event, simulationId) => {
+  event.stopPropagation()
+  if (!confirm('确认彻底删除该推演记录？\n\n将同步删除：模拟数据、上传文件、知识图谱节点与边。\n此操作不可恢复。')) return
+  deletingId.value = simulationId
+  try {
+    const res = await deleteSimulation(simulationId)
+    if (res && res.success === false) {
+      throw new Error(res.error || '删除失败')
+    }
+    projects.value = projects.value.filter(p => p.simulation_id !== simulationId)
+  } catch (error) {
+    console.error('删除失败:', error)
+    alert('删除失败：' + (error.message || '请重试'))
+  } finally {
+    deletingId.value = null
+  }
+}
+
 // 加载历史项目
 const loadHistory = async () => {
   try {
@@ -538,11 +566,13 @@ watch(() => route.path, (newPath) => {
   }
 })
 
+let _initialLoadDone = false
 onMounted(async () => {
   // 确保 DOM 渲染完成后再加载数据
   await nextTick()
   await loadHistory()
-  
+  _initialLoadDone = true
+
   // 等待 DOM 渲染后初始化观察器
   setTimeout(() => {
     initObserver()
@@ -550,7 +580,9 @@ onMounted(async () => {
 })
 
 // 如果使用 keep-alive，在组件激活时重新加载数据
+// onMounted 首次已加载，跳过以避免并发竞态导致 loading 永不结束
 onActivated(() => {
+  if (!_initialLoadDone) return
   loadHistory()
 })
 
@@ -965,6 +997,43 @@ onUnmounted(() => {
 
 .project-card:hover .card-bottom-line {
   width: 100%;
+}
+
+/* 删除按钮 */
+.card-delete-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 80, 80, 0.4);
+  background: rgba(0, 0, 0, 0.6);
+  color: rgba(255, 80, 80, 0.7);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s, color 0.2s;
+  z-index: 30;
+  padding: 0;
+}
+.project-card:hover .card-delete-btn {
+  opacity: 1;
+}
+.card-delete-btn:hover {
+  background: rgba(220, 38, 38, 0.85);
+  color: #fff;
+  border-color: #dc2626;
+}
+.card-delete-btn.deleting {
+  opacity: 1;
+  color: #9ca3af;
+  border-color: #4b5563;
+  cursor: not-allowed;
 }
 
 /* 空状态 */

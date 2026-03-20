@@ -1019,18 +1019,36 @@ def create_model(config: Dict[str, Any], use_boost: bool = False):
     if not llm_model:
         llm_model = config.get("llm_model", "gpt-4o-mini")
     
-    # 设置 camel-ai 所需的环境变量
+    # 检测是否使用 Ollama 本地模型
+    is_ollama = (
+        llm_api_key == "ollama"
+        or os.environ.get("AGENT_PROVIDER", "") == "ollama"
+        or "localhost:11434" in llm_base_url
+        or "127.0.0.1:11434" in llm_base_url
+    )
+
+    if is_ollama:
+        print(f"{config_label} [Ollama本地] model={llm_model}...")
+        # 本地模型串行处理：14个agent排队，每个~60s，需要足够长的timeout
+        ollama_timeout = float(os.environ.get("MODEL_TIMEOUT", 900))
+        return ModelFactory.create(
+            model_platform=ModelPlatformType.OLLAMA,
+            model_type=llm_model,
+            timeout=ollama_timeout,
+        )
+
+    # 云端 OpenAI 兼容模式
     if llm_api_key:
         os.environ["OPENAI_API_KEY"] = llm_api_key
-    
+
     if not os.environ.get("OPENAI_API_KEY"):
         raise ValueError("缺少 API Key 配置，请在项目根目录 .env 文件中设置 LLM_API_KEY")
-    
+
     if llm_base_url:
         os.environ["OPENAI_API_BASE_URL"] = llm_base_url
-    
+
     print(f"{config_label} model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}...")
-    
+
     return ModelFactory.create(
         model_platform=ModelPlatformType.OPENAI,
         model_type=llm_model,
@@ -1156,7 +1174,7 @@ async def run_twitter_simulation(
         agent_graph=result.agent_graph,
         platform=oasis.DefaultPlatformType.TWITTER,
         database_path=db_path,
-        semaphore=30,  # 限制最大并发 LLM 请求数，防止 API 过载
+        semaphore=1,  # Ollama 本地单线程，逐个处理避免队列堆积
     )
     
     await result.env.reset()
@@ -1347,7 +1365,7 @@ async def run_reddit_simulation(
         agent_graph=result.agent_graph,
         platform=oasis.DefaultPlatformType.REDDIT,
         database_path=db_path,
-        semaphore=30,  # 限制最大并发 LLM 请求数，防止 API 过载
+        semaphore=1,  # Ollama 本地单线程，逐个处理避免队列堆积
     )
     
     await result.env.reset()

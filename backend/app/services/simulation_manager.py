@@ -234,7 +234,8 @@ class SimulationManager:
         defined_entity_types: Optional[List[str]] = None,
         use_llm_for_profiles: bool = True,
         progress_callback: Optional[callable] = None,
-        parallel_profile_count: int = 3
+        parallel_profile_count: int = 3,
+        max_profiles: int = 50
     ) -> SimulationState:
         """
         准备模拟环境（全程自动化）
@@ -301,7 +302,9 @@ class SimulationManager:
                 return state
             
             # ========== 阶段2: 生成Agent Profile ==========
-            total_entities = len(filtered.entities)
+            # 限制实体数量，避免 Ollama 本地生成耗时过长
+            entities_to_use = filtered.entities[:max_profiles]
+            total_entities = len(entities_to_use)
             
             if progress_callback:
                 progress_callback(
@@ -336,7 +339,7 @@ class SimulationManager:
                 realtime_platform = "twitter"
             
             profiles = generator.generate_profiles_from_entities(
-                entities=filtered.entities,
+                entities=entities_to_use,
                 use_llm=use_llm_for_profiles,
                 progress_callback=profile_progress,
                 graph_id=state.graph_id,  # 传入graph_id用于Zep检索
