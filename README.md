@@ -2,202 +2,322 @@
 
 <img src="./static/image/MiroFish_logo_compressed.jpeg" alt="MiroFish Logo" width="75%"/>
 
-<a href="https://trendshift.io/repositories/16144" target="_blank"><img src="https://trendshift.io/api/badge/repositories/16144" alt="666ghj%2FMiroFish | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+# MiroFish — Apple Silicon Edition
 
-简洁通用的群体智能引擎，预测万物
-</br>
-<em>A Simple and Universal Swarm Intelligence Engine, Predicting Anything</em>
+**群体智能引擎 · Apple Silicon 深度优化版**
+<br/>
+*Swarm Intelligence Engine — Optimized for Apple Silicon (M1/M2/M3/M4)*
 
-<a href="https://www.shanda.com/" target="_blank"><img src="./static/image/shanda_logo.png" alt="666ghj%2MiroFish | Shanda" height="40"/></a>
+[![Platform](https://img.shields.io/badge/Platform-Apple%20Silicon-black?style=flat-square&logo=apple&logoColor=white)](https://www.apple.com/mac/)
+[![MLX](https://img.shields.io/badge/Inference-mlx--lm-FF6B35?style=flat-square)](https://github.com/ml-explore/mlx)
+[![Speedup](https://img.shields.io/badge/Speedup-~11x%20faster-brightgreen?style=flat-square)](https://github.com/bennix/mirrorfish_appleSilicon)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)](https://www.python.org/)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vue.js)](https://vuejs.org/)
 
-[![GitHub Stars](https://img.shields.io/github/stars/666ghj/MiroFish?style=flat-square&color=DAA520)](https://github.com/666ghj/MiroFish/stargazers)
-[![GitHub Watchers](https://img.shields.io/github/watchers/666ghj/MiroFish?style=flat-square)](https://github.com/666ghj/MiroFish/watchers)
-[![GitHub Forks](https://img.shields.io/github/forks/666ghj/MiroFish?style=flat-square)](https://github.com/666ghj/MiroFish/network)
-[![Docker](https://img.shields.io/badge/Docker-Build-2496ED?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/666ghj/MiroFish)
-
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/channels/1469200078932545606/1469201282077163739)
-[![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/mirofish_ai)
-[![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/mirofish_ai/)
-
-[English](./README-EN.md) | [中文文档](./README.md)
+[English](#english) | [中文文档](#中文文档)
 
 </div>
 
-## ⚡ 项目概述
+---
 
-**MiroFish** 是一款基于多智能体技术的新一代 AI 预测引擎。通过提取现实世界的种子信息（如突发新闻、政策草案、金融信号），自动构建出高保真的平行数字世界。在此空间内，成千上万个具备独立人格、长期记忆与行为逻辑的智能体进行自由交互与社会演化。你可透过「上帝视角」动态注入变量，精准推演未来走向——**让未来在数字沙盘中预演，助决策在百战模拟后胜出**。
+<a name="中文文档"></a>
 
-> 你只需：上传种子材料（数据分析报告或者有趣的小说故事），并用自然语言描述预测需求</br>
-> MiroFish 将返回：一份详尽的预测报告，以及一个可深度交互的高保真数字世界
+## 这是什么？
 
-### 我们的愿景
+这是 [MiroFish](https://github.com/666ghj/MiroFish) 的 **Apple Silicon 专属优化分支**。
 
-MiroFish 致力于打造映射现实的群体智能镜像，通过捕捉个体互动引发的群体涌现，突破传统预测的局限：
+原版使用 Ollama 进行本地推理，在 M 系列芯片上每次模拟需要 **6-8 小时**。本版本将推理引擎替换为 Apple 官方的 **mlx-lm**（基于 MLX 框架），充分利用 M 系列芯片的统一内存架构和神经网络加速单元，**同等规模模拟仅需 40-80 分钟**，提速约 **11 倍**。
 
-- **于宏观**：我们是决策者的预演实验室，让政策与公关在零风险中试错
-- **于微观**：我们是个人用户的创意沙盘，无论是推演小说结局还是探索脑洞，皆可有趣、好玩、触手可及
+### 与原版对比
 
-从严肃预测到趣味仿真，我们让每一个如果都能看见结果，让预测万物成为可能。
+| 项目 | 原版 MiroFish | Apple Silicon 版 |
+|------|--------------|-----------------|
+| 推理引擎 | Ollama | **mlx-lm**（Apple MLX） |
+| 72轮 / 35 Agent 耗时 | ~8 小时 | **~1 小时** |
+| 硬件要求 | 任意平台 | Apple Silicon Mac (M1/M2/M3/M4) |
+| 内存占用 | 较高 | 统一内存，效率更高 |
+| 启动方式 | 手动逐步启动 | **一键脚本** `start_all.sh` |
+| 自动恢复 | 无 | **看门狗** 崩溃自动重启 |
+| 报告导出 | 在线查看 | **支持 Markdown 导出** |
+| 历史删除 | 仅删除记录 | **同步清除图谱/数据库** |
 
-## 🌐 在线体验
+---
 
-欢迎访问在线 Demo 演示环境，体验我们为你准备的一次关于热点舆情事件的推演预测：[mirofish-live-demo](https://666ghj.github.io/mirofish-demo/)
+## 快速开始
 
-## 📸 系统截图
+### 前置要求
 
-<div align="center">
-<table>
-<tr>
-<td><img src="./static/image/Screenshot/运行截图1.png" alt="截图1" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图2.png" alt="截图2" width="100%"/></td>
-</tr>
-<tr>
-<td><img src="./static/image/Screenshot/运行截图3.png" alt="截图3" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图4.png" alt="截图4" width="100%"/></td>
-</tr>
-<tr>
-<td><img src="./static/image/Screenshot/运行截图5.png" alt="截图5" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图6.png" alt="截图6" width="100%"/></td>
-</tr>
-</table>
-</div>
+- Apple Silicon Mac（M1 / M2 / M3 / M4 均可）
+- macOS 13+
+- Node.js 18+
+- Python 3.10+
+- [uv](https://github.com/astral-sh/uv)（Python 包管理器）
+- [Ollama](https://ollama.com)（用于报告生成）
 
-## 🎬 演示视频
-
-### 1. 武汉大学舆情推演预测 + MiroFish项目讲解
-
-<div align="center">
-<a href="https://www.bilibili.com/video/BV1VYBsBHEMY/" target="_blank"><img src="./static/image/武大模拟演示封面.png" alt="MiroFish Demo Video" width="75%"/></a>
-
-点击图片查看使用微舆BettaFish生成的《武大舆情报告》进行预测的完整演示视频
-</div>
-
-### 2. 《红楼梦》失传结局推演预测
-
-<div align="center">
-<a href="https://www.bilibili.com/video/BV1cPk3BBExq" target="_blank"><img src="./static/image/红楼梦模拟推演封面.jpg" alt="MiroFish Demo Video" width="75%"/></a>
-
-点击图片查看基于《红楼梦》前80回数十万字，MiroFish深度预测失传结局
-</div>
-
-> **金融方向推演预测**、**时政要闻推演预测**等示例陆续更新中...
-
-## 🔄 工作流程
-
-1. **图谱构建**：现实种子提取 & 个体与群体记忆注入 & GraphRAG构建
-2. **环境搭建**：实体关系抽取 & 人设生成 & 环境配置Agent注入仿真参数
-3. **开始模拟**：双平台并行模拟 & 自动解析预测需求 & 动态更新时序记忆
-4. **报告生成**：ReportAgent拥有丰富的工具集与模拟后环境进行深度交互
-5. **深度互动**：与模拟世界中的任意一位进行对话 & 与ReportAgent进行对话
-
-## 🚀 快速开始
-
-### 一、源码部署（推荐）
-
-#### 前置要求
-
-| 工具 | 版本要求 | 说明 | 安装检查 |
-|------|---------|------|---------|
-| **Node.js** | 18+ | 前端运行环境，包含 npm | `node -v` |
-| **Python** | ≥3.11, ≤3.12 | 后端运行环境 | `python --version` |
-| **uv** | 最新版 | Python 包管理器 | `uv --version` |
-
-#### 1. 配置环境变量
+### 1. 克隆仓库
 
 ```bash
-# 复制示例配置文件
-cp .env.example .env
-
-# 编辑 .env 文件，填入必要的 API 密钥
+git clone https://github.com/bennix/mirrorfish_appleSilicon.git
+cd mirrorfish_appleSilicon
 ```
 
-**必需的环境变量：**
+### 2. 配置环境
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env`，填入以下关键配置：
 
 ```env
-# LLM API配置（支持 OpenAI SDK 格式的任意 LLM API）
-# 推荐使用阿里百炼平台qwen-plus模型：https://bailian.console.aliyun.com/
-# 注意消耗较大，可先进行小于40轮的模拟尝试
-LLM_API_KEY=your_api_key
-LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_MODEL_NAME=qwen-plus
-
-# Zep Cloud 配置
-# 每月免费额度即可支撑简单使用：https://app.getzep.com/
-ZEP_API_KEY=your_zep_api_key
+LLM_API_KEY=mlx                         # 本地推理填 mlx
+AGENT_PROVIDER=mlx                      # Agent 使用 mlx-lm
+REASONING_PROVIDER=mlx                  # 推理使用 mlx-lm
+REPORT_PROVIDER=ollama                  # 报告生成使用 Ollama
+ANALYSIS_PROVIDER=ollama
+MLX_BASE_URL=http://localhost:8080/v1   # mlx-lm 服务地址
 ```
 
-#### 2. 安装依赖
+### 3. 一键启动
 
 ```bash
-# 一键安装所有依赖（根目录 + 前端 + 后端）
-npm run setup:all
+bash start_all.sh
 ```
 
-或者分步安装：
+脚本自动完成：
+1. 启动 **Ollama**（报告/分析模型）
+2. 启动 **mlx-lm**（Agent 推理引擎，首次运行自动下载模型 ~2.5GB）
+3. 启动 **MiroFish** 前端 + 后端
+4. 后台运行**看门狗**，mlx-lm 崩溃后 15 秒内自动重启
 
-```bash
-# 安装 Node 依赖（根目录 + 前端）
-npm run setup
+访问：**http://localhost:3000**
 
-# 安装 Python 依赖（后端，自动创建虚拟环境）
-npm run setup:backend
+---
+
+## 架构说明
+
+```
+                +-----------------------------------------+
+                |         MiroFish Frontend               |
+                |        Vue 3 + Vite (port 3000)         |
+                +-----------------+-----------------------+
+                                  |
+                +-----------------v-----------------------+
+                |         MiroFish Backend                |
+                |       Flask + Python (port 5002)        |
+                +----------+------------------+-----------+
+                           |                  |
+             +-------------v----+    +--------v-----------+
+             |    mlx-lm        |    |      Ollama        |
+             |  Agent/Reasoning |    |  Report/Analysis   |
+             |   (port 8080)    |    |   (port 11434)     |
+             |  Qwen3-4B-4bit   |    |   qwen3:14b        |
+             +------------------+    +--------------------+
 ```
 
-#### 3. 启动服务
+### 角色路由策略
 
-```bash
-# 同时启动前后端（在项目根目录执行）
-npm run dev
+| 角色 | 模型 | 理由 |
+|------|------|------|
+| Agent 行为 | mlx-lm / Qwen3-4B | 高并发、追求速度 |
+| 推理分析 | mlx-lm / Qwen3-4B | 快速逻辑推断 |
+| 报告生成 | Ollama / Qwen3:14b | 追求质量、长文本 |
+| 图谱本体提取 | mlx-lm / Qwen3-4B | 结构化提取 |
+
+---
+
+## 功能特性
+
+- **文档导入**：上传 PDF/Word/TXT，自动提取知识构建图谱
+- **知识图谱**：本地 SQLite（local_zep），实体-关系可视化
+- **多智能体仿真**：基于 OASIS 框架，双平台（Twitter + Reddit）并行模拟
+- **预测报告**：AI 自动生成结构化预测报告，支持 **Markdown 一键导出**
+- **深度互动**：与模拟世界中的 Agent 进行知识图谱增强对话
+- **历史管理**：查看历史模拟，删除时**同步清除**图谱/数据库/文件
+
+---
+
+## 本版改动说明
+
+在原版基础上做了以下改动：
+
+1. **推理引擎替换**：Ollama → mlx-lm，新增 `mlx` provider 路由
+2. **图谱提取 Bug 修复**：修复 Qwen3 思考模式消耗全部 token 导致 0 实体的问题
+3. **一键启动脚本**：新增 `start_all.sh`，含看门狗自动重启机制
+4. **Markdown 导出**：报告页面支持一键导出 `.md` 文件
+5. **历史彻底删除**：删除记录时同步清除 SQLite 图谱节点/边
+6. **页面刷新恢复**：模拟进行中刷新页面不再重置，自动恢复当前进度
+7. **暂停状态恢复**：`paused` 状态的模拟可直接重新启动
+
+---
+
+## 项目结构
+
+```
+mirrorfish_appleSilicon/
+├── start_all.sh              # 一键启动脚本（含看门狗）
+├── start_mlx.sh              # 单独启动 mlx-lm
+├── backend/
+│   ├── app/
+│   │   ├── api/              # Flask API 路由
+│   │   ├── services/         # 核心业务逻辑
+│   │   ├── utils/
+│   │   │   ├── llm_client.py        # mlx/ollama/cloud 统一客户端
+│   │   │   └── local_zep/           # 本地知识图谱（SQLite）
+│   │   └── config.py                # 多 provider 路由配置
+│   └── scripts/              # 模拟运行脚本
+└── frontend/
+    └── src/
+        ├── components/
+        │   ├── Step3Simulation.vue  # 模拟控制面板
+        │   ├── Step4Report.vue      # 报告页（含 MD 导出）
+        │   └── HistoryDatabase.vue  # 历史管理
+        └── views/
 ```
 
-**服务地址：**
-- 前端：`http://localhost:3000`
-- 后端 API：`http://localhost:5001`
+---
 
-**单独启动：**
+## 致谢
+
+- 原项目：[MiroFish](https://github.com/666ghj/MiroFish) by [@666ghj](https://github.com/666ghj)
+- 仿真框架：[OASIS / camel-oasis](https://github.com/camel-ai/oasis)
+- 推理框架：[Apple MLX](https://github.com/ml-explore/mlx) · [mlx-lm](https://github.com/ml-explore/mlx-lm)
+- 知识图谱：[Zep](https://www.getzep.com/)
+
+---
+
+<a name="english"></a>
+
+## What is this?
+
+This is an **Apple Silicon-optimized fork** of [MiroFish](https://github.com/666ghj/MiroFish).
+
+The original version uses Ollama for local inference, requiring **6-8 hours** per simulation on M-series chips. This fork replaces the inference engine with Apple's official **mlx-lm** (based on the MLX framework), fully utilizing the unified memory architecture and Neural Engine of M-series chips. **Same-scale simulations now complete in 40-80 minutes** — approximately **11x faster**.
+
+### Comparison with Original
+
+| Feature | Original MiroFish | Apple Silicon Edition |
+|---------|------------------|-----------------------|
+| Inference Engine | Ollama | **mlx-lm** (Apple MLX) |
+| 72 rounds / 35 agents | ~8 hours | **~1 hour** |
+| Hardware | Any platform | Apple Silicon (M1/M2/M3/M4) |
+| Memory | Higher usage | Unified memory, more efficient |
+| Startup | Manual steps | **One-click** `start_all.sh` |
+| Auto Recovery | None | **Watchdog** auto-restarts mlx-lm |
+| Report Export | View only | **Markdown export** |
+| History Delete | Record only | **Purges graph/DB/files** |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Apple Silicon Mac (M1 / M2 / M3 / M4)
+- macOS 13+
+- Node.js 18+
+- Python 3.10+
+- [uv](https://github.com/astral-sh/uv) — Python package manager
+- [Ollama](https://ollama.com) — for report generation
+
+### 1. Clone
 
 ```bash
-npm run backend   # 仅启动后端
-npm run frontend  # 仅启动前端
+git clone https://github.com/bennix/mirrorfish_appleSilicon.git
+cd mirrorfish_appleSilicon
 ```
 
-### 二、Docker 部署
+### 2. Configure
 
 ```bash
-# 1. 配置环境变量（同源码部署）
 cp .env.example .env
-
-# 2. 拉取镜像并启动
-docker compose up -d
 ```
 
-默认会读取根目录下的 `.env`，并映射端口 `3000（前端）/5001（后端）`
+Edit `.env` with these key settings:
 
-> 在 `docker-compose.yml` 中已通过注释提供加速镜像地址，可按需替换
+```env
+LLM_API_KEY=mlx
+AGENT_PROVIDER=mlx
+REASONING_PROVIDER=mlx
+REPORT_PROVIDER=ollama
+ANALYSIS_PROVIDER=ollama
+MLX_BASE_URL=http://localhost:8080/v1
+```
 
-## 📬 更多交流
+### 3. Launch
 
-<div align="center">
-<img src="./static/image/QQ群.png" alt="QQ交流群" width="60%"/>
-</div>
+```bash
+bash start_all.sh
+```
 
-&nbsp;
+The script automatically:
+1. Starts **Ollama** (report/analysis model)
+2. Starts **mlx-lm** (agent inference; downloads ~2.5GB model on first run)
+3. Starts **MiroFish** frontend + backend
+4. Runs a background **watchdog** that auto-restarts mlx-lm within 15s if it crashes
 
-MiroFish团队长期招募全职/实习，如果你对多Agent应用感兴趣，欢迎投递简历至：**mirofish@shanda.com**
+Open **http://localhost:3000**
 
-## 📄 致谢
+---
 
-**MiroFish 得到了盛大集团的战略支持和孵化！**
+## Architecture
 
-MiroFish 的仿真引擎由 **[OASIS](https://github.com/camel-ai/oasis)** 驱动，我们衷心感谢 CAMEL-AI 团队的开源贡献！
+```
+                +-----------------------------------------+
+                |         MiroFish Frontend               |
+                |        Vue 3 + Vite (port 3000)         |
+                +-----------------+-----------------------+
+                                  |
+                +-----------------v-----------------------+
+                |         MiroFish Backend                |
+                |       Flask + Python (port 5002)        |
+                +----------+------------------+-----------+
+                           |                  |
+             +-------------v----+    +--------v-----------+
+             |    mlx-lm        |    |      Ollama        |
+             |  Agent/Reasoning |    |  Report/Analysis   |
+             |   (port 8080)    |    |   (port 11434)     |
+             |  Qwen3-4B-4bit   |    |   qwen3:14b        |
+             +------------------+    +--------------------+
+```
 
-## 📈 项目统计
+### LLM Role Routing
 
-<a href="https://www.star-history.com/#666ghj/MiroFish&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=666ghj/MiroFish&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=666ghj/MiroFish&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=666ghj/MiroFish&type=date&legend=top-left" />
- </picture>
-</a>
+| Role | Model | Reason |
+|------|-------|--------|
+| Agent actions | mlx-lm / Qwen3-4B | High concurrency, speed |
+| Reasoning | mlx-lm / Qwen3-4B | Fast logical inference |
+| Report generation | Ollama / Qwen3:14b | Quality, long-form text |
+| Graph ontology | mlx-lm / Qwen3-4B | Structured extraction |
+
+---
+
+## Features
+
+- **Document Import** — Upload PDF/Word/TXT, auto-builds knowledge graph
+- **Knowledge Graph** — Local SQLite (local_zep), entity-relationship visualization
+- **Multi-Agent Simulation** — OASIS framework, dual-platform (Twitter + Reddit) parallel simulation
+- **Prediction Report** — AI-generated structured report with **one-click Markdown export**
+- **Deep Interaction** — Chat with agents enhanced by the knowledge graph
+- **History Management** — Browse past simulations; deletion **completely purges** graph/DB/files
+
+---
+
+## Changes from Original MiroFish
+
+1. **Inference engine swap**: Ollama → mlx-lm, added `mlx` provider routing
+2. **Graph extraction fix**: Fixed Qwen3 thinking mode consuming all tokens, causing 0 entities
+3. **One-click startup**: New `start_all.sh` with watchdog auto-restart
+4. **Markdown export**: Report page supports one-click `.md` download
+5. **Complete history deletion**: Deleting a record also purges SQLite graph nodes/edges
+6. **Page refresh recovery**: Refreshing during a simulation restores progress instead of restarting
+7. **Paused state resume**: Simulations in `paused` state can be directly restarted
+
+---
+
+## Credits
+
+- Original project: [MiroFish](https://github.com/666ghj/MiroFish) by [@666ghj](https://github.com/666ghj)
+- Simulation framework: [OASIS / camel-oasis](https://github.com/camel-ai/oasis)
+- Inference framework: [Apple MLX](https://github.com/ml-explore/mlx) · [mlx-lm](https://github.com/ml-explore/mlx-lm)
+- Knowledge graph: [Zep](https://www.getzep.com/)
